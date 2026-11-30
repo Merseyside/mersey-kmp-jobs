@@ -19,7 +19,7 @@ dependencyResolutionManagement {
         gradlePluginPortal()
     }
 
-    val catalogVersions = "1.8.27"
+    val catalogVersions = "1.8.33"
     val group = "io.github.merseyside"
 
     versionCatalogs {
