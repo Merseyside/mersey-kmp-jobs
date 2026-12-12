@@ -1,13 +1,27 @@
 @file:Suppress("UnstableApiUsage")
 
-plugins {
-    id("ru.izibook.gitlab-repository")
-}
-
 dependencyResolutionManagement {
     repositories {
         mavenLocal()
-        izibookGitlab()
+        // Рабочий GitLab нужен только его же CI: там нет mavenLocal с каталогами версий.
+        // Без плагина izibook, чтобы остальные сборки не требовали VPN
+        val gitlabJobToken: String? = System.getenv("CI_JOB_TOKEN")
+        if (System.getenv("CI_API_V4_URL") != null && gitlabJobToken != null) {
+            maven("https://gitlab.izibook.ru/api/v4/groups/android/-/packages/maven") {
+                name = "IzibookGitlab"
+                credentials(HttpHeaderCredentials::class) {
+                    name = "Job-Token"
+                    value = gitlabJobToken
+                }
+                authentication {
+                    create<HttpHeaderAuthentication>("header")
+                }
+                content {
+                    includeGroupAndSubgroups("io.github.merseyside")
+                    includeGroupAndSubgroups("ru.izibook")
+                }
+            }
+        }
         google {
             mavenContent {
                 includeGroupAndSubgroups("androidx")
